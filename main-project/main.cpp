@@ -3,7 +3,24 @@
 #include "marathon.h"
 #include "file_reader.h"
 #include "filter.h"
+#include "sort.h"
 #include "constants.h"
+
+void output(marathon_result* result)
+{
+    std::cout << "Номер........: " << result->number << '\n';
+    std::cout << "Участник.....: " << result->participant.last_name << " "
+              << result->participant.first_name << " "
+              << result->participant.middle_name << '\n';
+    std::cout << "Время старта.: " << std::setw(2) << std::setfill('0') << result->start.hours << ":"
+              << std::setw(2) << std::setfill('0') << result->start.minutes << ":"
+              << std::setw(2) << std::setfill('0') << result->start.seconds << '\n';
+    std::cout << "Время финиша.: " << std::setw(2) << std::setfill('0') << result->finish.hours << ":"
+              << std::setw(2) << std::setfill('0') << result->finish.minutes << ":"
+              << std::setw(2) << std::setfill('0') << result->finish.seconds << '\n';
+    std::cout << "Клуб.........: " << result->club << '\n';
+    std::cout << '\n';
+}
 
 int main()
 {
@@ -13,78 +30,88 @@ int main()
     std::cout << "Group: 2\n\n";
 
     marathon_result* results[MAX_FILE_ROWS_COUNT];
-int size;
-try
-{
-    read("data.txt", results, size);
-    std::cout << "Выберите фильтр:\n";
-    std::cout << "1. Все участники клуба \"Спартак\"\n";
-    std::cout << "2. Участники с результатом лучше 2:50:00\n";
-    std::cout << "0. Вывести всех участников\n";
-    std::cout << "Ваш выбор: ";
-    int choice;
-    std::cin >> choice;
-    std::cout << '\n';
+    int size;
+    try
+    {
+        read("data.txt", results, size);
 
-    bool (*check_function)(marathon_result*) = nullptr;
-    if (choice == 1)
-    {
-        check_function = check_by_club;
-    }
-    else if (choice == 2)
-    {
-        check_function = check_by_time;
-    }
+        std::cout << "Выберите фильтр:\n";
+        std::cout << "1. Все участники клуба \"Спартак\"\n";
+        std::cout << "2. Участники с результатом лучше 2:50:00\n";
+        std::cout << "0. Вывести всех участников\n";
+        std::cout << "Ваш выбор: ";
+        int filter_choice;
+        std::cin >> filter_choice;
+        std::cout << '\n';
 
-    if (check_function != nullptr)
-    {
-        int new_size;
-        marathon_result** filtered = filter(results, size, check_function, new_size);
-        for (int i = 0; i < new_size; i++)
+        marathon_result** current_array = results;
+        int current_size = size;
+        marathon_result** filtered = nullptr;
+
+        if (filter_choice == 1)
         {
-            std::cout << "Номер........: " << filtered[i]->number << '\n';
-            std::cout << "Участник.....: " << filtered[i]->participant.last_name << " "
-                        << filtered[i]->participant.first_name << " "
-                        << filtered[i]->participant.middle_name << '\n';
-            std::cout << "Время старта.: " << std::setw(2) << std::setfill('0') << filtered[i]->start.hours << ":"
-                        << std::setw(2) << std::setfill('0') << filtered[i]->start.minutes << ":"
-                        << std::setw(2) << std::setfill('0') << filtered[i]->start.seconds << '\n';
-            std::cout << "Время финиша.: " << std::setw(2) << std::setfill('0') << filtered[i]->finish.hours << ":"
-                        << std::setw(2) << std::setfill('0') << filtered[i]->finish.minutes << ":"
-                        << std::setw(2) << std::setfill('0') << filtered[i]->finish.seconds << '\n';
-            std::cout << "Клуб.........: " << filtered[i]->club << '\n';
-            std::cout << '\n';
+            filtered = filter(results, size, check_by_club, current_size);
+            current_array = filtered;
         }
-        delete[] filtered;
-    }
-    else
-    {
+        else if (filter_choice == 2)
+        {
+            filtered = filter(results, size, check_by_time, current_size);
+            current_array = filtered;
+        }
+
+        std::cout << "Выберите метод сортировки:\n";
+        std::cout << "1. Пузырьковая сортировка (Bubble sort)\n";
+        std::cout << "2. Быстрая сортировка (Quick sort)\n";
+        std::cout << "0. Без сортировки\n";
+        std::cout << "Ваш выбор: ";
+        int sort_method;
+        std::cin >> sort_method;
+        std::cout << '\n';
+
+        if (sort_method == 1 || sort_method == 2)
+        {
+            std::cout << "Выберите критерий сортировки:\n";
+            std::cout << "1. По возрастанию времени забега\n";
+            std::cout << "2. По названию клуба, внутри клуба по фамилии\n";
+            std::cout << "Ваш выбор: ";
+            int sort_criterion;
+            std::cin >> sort_criterion;
+            std::cout << '\n';
+
+            void (*sort_functions[2])(marathon_result*[], int, int (*)(marathon_result*, marathon_result*)) = {
+                bubble_sort,
+                quick_sort
+            };
+            int (*compare_functions[2])(marathon_result*, marathon_result*) = {
+                compare_by_time,
+                compare_by_club_and_name
+            };
+
+            if (sort_criterion == 1 || sort_criterion == 2)
+            {
+                sort_functions[sort_method - 1](current_array, current_size, compare_functions[sort_criterion - 1]);
+            }
+        }
+
+        for (int i = 0; i < current_size; i++)
+        {
+            output(current_array[i]);
+        }
+
+        if (filtered != nullptr)
+        {
+            delete[] filtered;
+        }
+
         for (int i = 0; i < size; i++)
         {
-            std::cout << "Номер........: " << results[i]->number << '\n';
-            std::cout << "Участник.....: " << results[i]->participant.last_name << " "
-                        << results[i]->participant.first_name << " "
-                        << results[i]->participant.middle_name << '\n';
-            std::cout << "Время старта.: " << std::setw(2) << std::setfill('0') << results[i]->start.hours << ":"
-                        << std::setw(2) << std::setfill('0') << results[i]->start.minutes << ":"
-                        << std::setw(2) << std::setfill('0') << results[i]->start.seconds << '\n';
-            std::cout << "Время финиша.: " << std::setw(2) << std::setfill('0') << results[i]->finish.hours << ":"
-                        << std::setw(2) << std::setfill('0') << results[i]->finish.minutes << ":"
-                        << std::setw(2) << std::setfill('0') << results[i]->finish.seconds << '\n';
-            std::cout << "Клуб.........: " << results[i]->club << '\n';
-            std::cout << '\n';
+            delete results[i];
         }
     }
-
-    for (int i = 0; i < size; i++)
+    catch (const char* error)
     {
-        delete results[i];
+        std::cout << error << '\n';
     }
-}
-catch (const char* error)
-{
-    std::cout << error << '\n';
-}
 
-return 0;
+    return 0;
 }
