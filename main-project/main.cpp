@@ -5,6 +5,8 @@
 #include "filter.h"
 #include "sort.h"
 #include "constants.h"
+#include "processing.h"
+
 
 void output(marathon_result* result)
 {
@@ -97,6 +99,15 @@ int main()
         {
             output(current_array[i]);
         }
+        if (current_size > 0)
+{
+            time_value best = process(current_array, current_size);
+            std::cout << "Лучшее время марафона: "
+              << std::setw(2) << std::setfill('0') << best.hours << ":"
+              << std::setw(2) << std::setfill('0') << best.minutes << ":"
+              << std::setw(2) << std::setfill('0') << best.seconds << "\n\n";
+}
+
 
         if (filtered != nullptr)
         {
