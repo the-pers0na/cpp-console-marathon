@@ -2,6 +2,7 @@
 #include "marathon.h"
 #include "file_reader.h"
 #include "constants.h"
+#include <iomanip>
 
 
 int main() {
@@ -17,14 +18,18 @@ try
     read("data.txt", results, size);
     for (int i = 0; i < size; i++)
 {
-        std::cout << results[i]->number << '\n';
-        std::cout << results[i]->participant.last_name << '\n';
-        std::cout << results[i]->participant.first_name << '\n';
-        std::cout << results[i]->participant.middle_name << '\n';
-        std::cout << results[i]->start.hours << ' ' << results[i]->start.minutes << ' ' << results[i]->start.seconds << '\n';
-        std::cout << results[i]->finish.hours << ' ' << results[i]->finish.minutes << ' ' << results[i]->finish.seconds << '\n';
-        std::cout << results[i]->club << '\n';
-        std::cout << '\n';
+    std::cout << "Номер........: " << results[i]->number << '\n';
+    std::cout << "Участник.....: " << results[i]->participant.last_name << " "
+                << results[i]->participant.first_name << " "
+                << results[i]->participant.middle_name << '\n';
+    std::cout << "Время старта.: " << std::setw(2) << std::setfill('0') << results[i]->start.hours << ":"
+                << std::setw(2) << std::setfill('0') << results[i]->start.minutes << ":"
+                << std::setw(2) << std::setfill('0') << results[i]->start.seconds << '\n';
+    std::cout << "Время финиша.: " << std::setw(2) << std::setfill('0') << results[i]->finish.hours << ":"
+                << std::setw(2) << std::setfill('0') << results[i]->finish.minutes << ":"
+                << std::setw(2) << std::setfill('0') << results[i]->finish.seconds << '\n';
+    std::cout << "Клуб.........: " << results[i]->club << '\n';
+    std::cout << '\n';
 }
 for (int i = 0; i < size; i++)
 {
